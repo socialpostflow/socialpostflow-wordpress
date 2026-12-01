@@ -5,7 +5,7 @@ Tags: social media auto post, social media posting, social media scheduling, soc
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.7
+Stable tag: 1.4.8
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -577,6 +577,18 @@ Social Post Flow offers a 7-day free trial so you can test all features before p
 4. Post-level Logging.
 
 == Changelog ==
+
+= 1.4.8 (2026-12-01) =
+* Fix: Settings: Fatal error when saving General settings with no Custom Tags defined
+* Fix: Settings: TikTok: Only offer the Image post type, as TikTok statuses are always sent as images. Include {url} in the status text to share a Post's link
+* Fix: Settings: When editing a status, an unsupported post type is changed to one the profile supports
+* Fix: Import & Export: Fatal error when exporting if Profiles couldn't be fetched from Social Post Flow e.g. the connection expired
+* Fix: Logs: Only save this Plugin's Log Entries per Page screen option, as a number
+* Fix: Settings: Only save Status settings for supported Post Types
+* Fix: Settings: Per-Post Settings can't be saved by a Role they're hidden from, or for a Post Type the Role is restricted from
+* Fix: Conditions: Author search only returns Users who can write Posts, and only searches usernames if the logged in User can list Users
+* Fix: Import & Export: ZIP exports are created in the temporary folder, and contain export.json, so they can be imported
+* Fix: Import & Export: Read settings from an imported ZIP file without extracting it
 
 = 1.4.7 (2026-11-27) =
 * Added: Settings: General: OpenGraph Tags option. Auto (default) outputs OpenGraph and Twitter Card tags on Posts, unless an SEO or OpenGraph plugin is active that outputs them

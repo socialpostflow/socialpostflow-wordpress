@@ -898,16 +898,21 @@ class WPZincDashboardWidget {
 					return;
 				}
 
-				// Extract and close.
-				$zip->extractTo( sys_get_temp_dir() );
+				// Read the first JSON file in the ZIP, without extracting it.
+				$json = false;
+				for ( $i = 0; $i < $zip->numFiles; $i++ ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+					if ( substr( $zip->getNameIndex( $i ), -5 ) === '.json' ) {
+						$json = $zip->getFromIndex( $i );
+						break;
+					}
+				}
 				$zip->close();
 
-				// Read JSON file.
-				// phpcs:disable WordPress.WP.AlternativeFunctions
-				$handle = fopen( sys_get_temp_dir() . '/export.json', 'r' );
-				$json   = fread( $handle, filesize( sys_get_temp_dir() . '/export.json' ) );
-				fclose( $handle );
-				// phpcs:enable
+				// Bail if the ZIP file doesn't contain a JSON file.
+				if ( $json === false ) {
+					$this->error_message = __( 'The supplied ZIP file does not contain a JSON settings file.', $this->plugin->name ); // phpcs:ignore WordPress.WP.I18n
+					return;
+				}
 				break;
 
 			default:
@@ -1120,12 +1125,12 @@ class WPZincDashboardWidget {
 	 */
 	public function force_zip_file_download( $json, $filename = 'export' ) {
 
-		// Create new ZIP file.
+		// Create new ZIP file in the temporary directory.
 		$zip      = new ZipArchive();
-		$filename = $filename . '.zip';
+		$zip_file = trailingslashit( get_temp_dir() ) . $filename . '.zip';
 
 		// Bail if ZIP file couldn't be created.
-		if ( $zip->open( $filename, ZipArchive::CREATE ) !== true ) {
+		if ( $zip->open( $zip_file, ZipArchive::CREATE | ZipArchive::OVERWRITE ) !== true ) {
 			return;
 		}
 
@@ -1141,7 +1146,7 @@ class WPZincDashboardWidget {
 		}
 
 		// Read file contents.
-		$zip_contents = $wp_filesystem->get_contents( $filename );
+		$zip_contents = $wp_filesystem->get_contents( $zip_file );
 
 		// Output ZIP data, prompting the browser to auto download as a ZIP file now.
 		header( 'Content-type: application/zip' );
@@ -1151,7 +1156,7 @@ class WPZincDashboardWidget {
 		echo $zip_contents; // phpcs:ignore WordPress.Security.EscapeOutput
 
 		// Delete the temporary file.
-		$wp_filesystem->delete( $filename );
+		$wp_filesystem->delete( $zip_file );
 		exit();
 
 	}

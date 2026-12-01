@@ -834,7 +834,7 @@ class Social_Post_Flow_Settings {
 			 */
 			case 'custom_tags':
 				// Skip validation if there are no custom field key/values to validate.
-				if ( count( $value ) === 0 ) {
+				if ( ! is_array( $value ) || count( $value ) === 0 ) {
 					break;
 				}
 
