@@ -66,6 +66,11 @@ class Social_Post_Flow_Export {
 		$post_types        = social_post_flow()->get_class( 'common' )->get_post_types();
 		$profiles          = social_post_flow()->get_class( 'api' )->profiles( false, social_post_flow()->get_class( 'common' )->get_transient_expiration_time() );
 
+		// If Profiles couldn't be fetched (e.g. the connection expired), don't list any.
+		if ( is_wp_error( $profiles ) ) {
+			$profiles = array();
+		}
+
 		// Load view.
 		include_once SOCIAL_POST_FLOW_PLUGIN_PATH . 'views/export.php';
 
@@ -86,8 +91,13 @@ class Social_Post_Flow_Export {
 		$settings = social_post_flow()->get_class( 'settings' )->get_all();
 
 		// Get Post Types and Profiles.
-		$post_types  = social_post_flow()->get_class( 'common' )->get_post_types();
-		$profiles    = social_post_flow()->get_class( 'api' )->profiles( false, social_post_flow()->get_class( 'common' )->get_transient_expiration_time() );
+		$post_types = social_post_flow()->get_class( 'common' )->get_post_types();
+		$profiles   = social_post_flow()->get_class( 'api' )->profiles( false, social_post_flow()->get_class( 'common' )->get_transient_expiration_time() );
+
+		// If Profiles couldn't be fetched (e.g. the connection expired), export all Profile settings.
+		if ( is_wp_error( $profiles ) ) {
+			$profiles = array();
+		}
 		$profile_ids = array_keys( $profiles );
 
 		// Calculate which Profile IDs to exclude.

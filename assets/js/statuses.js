@@ -677,6 +677,14 @@ function socialPostFlowUpdatePostTypeOptions(profile) {
 				).attr('disabled', false);
 				break;
 
+			case 'tiktok':
+				// TikTok only supports image posts.
+				$(
+					'option[value="image"]',
+					$('select.post_type', $(social_post_flow.status_form))
+				).attr('disabled', false);
+				break;
+
 			case 'pinterest':
 				$(
 					'option[value="pin"]',
@@ -721,8 +729,10 @@ function socialPostFlowUpdatePostTypeOptions(profile) {
 
 		// If the current selected value is now disabled, set it to the first enabled value.
 		if (
-			$('select.post_type', $(social_post_flow.status_form)).val() ===
-			'disabled'
+			$(
+				'option:selected',
+				$('select.post_type', $(social_post_flow.status_form))
+			).is(':disabled')
 		) {
 			$('select.post_type', $(social_post_flow.status_form)).val(
 				$(

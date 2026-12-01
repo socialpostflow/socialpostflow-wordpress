@@ -110,6 +110,11 @@ class Social_Post_Flow_Ajax {
 		$post_type = sanitize_text_field( wp_unslash( $_REQUEST['post_type'] ) );
 		$statuses  = json_decode( wp_unslash( $_REQUEST['statuses'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
+		// Bail if the Post Type isn't supported.
+		if ( ! array_key_exists( $post_type, social_post_flow()->get_class( 'common' )->get_post_types() ) ) {
+			wp_send_json_error( __( 'The post type is not supported.', 'social-post-flow' ) );
+		}
+
 		// Get some other information.
 		$post_type_object  = get_post_type_object( $post_type );
 		$documentation_url = 'https://www.socialpostflow.com/documentation/wordpress-plugin/status-configuration-and-types/';
@@ -408,11 +413,15 @@ class Social_Post_Flow_Ajax {
 		// Get vars.
 		$query = sanitize_text_field( wp_unslash( $_REQUEST['q'] ) );
 
+		// Only search and return usernames if the user can list users.
+		$can_list_users = current_user_can( 'list_users' );
+
 		// Get results.
 		$users = new WP_User_Query(
 			array(
 				'search'         => '*' . $query . '*',
-				'search_columns' => array( 'user_login', 'user_nicename', 'display_name' ),
+				'search_columns' => ( $can_list_users ? array( 'user_login', 'user_nicename', 'display_name' ) : array( 'user_nicename', 'display_name' ) ),
+				'capability'     => ( $can_list_users ? '' : array( 'edit_posts' ) ),
 			)
 		);
 

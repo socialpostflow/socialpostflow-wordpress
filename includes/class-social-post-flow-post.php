@@ -472,6 +472,38 @@ class Social_Post_Flow_Post {
 	}
 
 	/**
+	 * Returns whether the logged in User's role can use Per-Post Settings for the given Post.
+	 *
+	 * @since   1.4.8
+	 *
+	 * @param   int $post_id    Post ID.
+	 * @return  bool
+	 */
+	private function can_save_settings( $post_id ) {
+
+		// Permit if the User has no role e.g. WP-Cron.
+		if ( empty( wp_get_current_user()->roles ) ) {
+			return true;
+		}
+
+		$role = wp_get_current_user()->roles[0];
+
+		// Bail if Per-Post Settings are hidden for the User's role.
+		if ( social_post_flow()->get_class( 'settings' )->get_setting( 'hide_meta_box_by_roles', '[' . $role . ']' ) ) {
+			return false;
+		}
+
+		// Bail if the Post Type is restricted for the User's role.
+		$post_types = social_post_flow()->get_class( 'common' )->maybe_remove_post_types_by_role(
+			social_post_flow()->get_class( 'common' )->get_post_types(),
+			$role
+		);
+
+		return array_key_exists( get_post_type( $post_id ), $post_types );
+
+	}
+
+	/**
 	 * Saves status settings for the specific Post.
 	 *
 	 * @since   1.0.0
@@ -480,6 +512,14 @@ class Social_Post_Flow_Post {
 	 * @param   array $settings   Status Settings.
 	 */
 	public function save_settings( $post_id, $settings ) {
+
+		// Bail if the logged in User's role cannot use Per-Post Settings for this Post.
+		if ( ! $this->can_save_settings( $post_id ) ) {
+			return new WP_Error(
+				'social_post_flow_post_save_settings_not_permitted',
+				__( 'You do not have permission to perform this action.', 'social-post-flow' )
+			);
+		}
 
 		// If override is not enabled, just save the override parameter and featured / additional
 		// image information.
@@ -491,13 +531,13 @@ class Social_Post_Flow_Post {
 
 			if ( isset( $settings['additional_images'] ) && ! empty( $settings['additional_images'] ) && array_filter( $settings['additional_images'] ) ) {
 				// For backward compat., save the first additional image as the featured_image.
-				$post_settings['featured_image'] = $settings['additional_images'][0];
+				$post_settings['featured_image'] = absint( $settings['additional_images'][0] );
 
 				// Remove first image from additional images array and rekey.
 				unset( $settings['additional_images'][0] );
 
 				if ( count( $settings['additional_images'] ) ) {
-					$post_settings['additional_images'] = array_values( $settings['additional_images'] );
+					$post_settings['additional_images'] = array_map( 'absint', array_values( $settings['additional_images'] ) );
 				} else {
 					$post_settings['additional_images'] = array();
 				}
@@ -525,13 +565,13 @@ class Social_Post_Flow_Post {
 
 			if ( isset( $settings['additional_images'] ) && ! empty( $settings['additional_images'] ) && array_filter( $settings['additional_images'] ) ) {
 				// For backward compat., save the first additional image as the featured_image.
-				$post_settings['featured_image'] = $settings['additional_images'][0];
+				$post_settings['featured_image'] = absint( $settings['additional_images'][0] );
 
 				// Remove first image from additional images array and rekey.
 				unset( $settings['additional_images'][0] );
 
 				if ( count( $settings['additional_images'] ) ) {
-					$post_settings['additional_images'] = array_values( $settings['additional_images'] );
+					$post_settings['additional_images'] = array_map( 'absint', array_values( $settings['additional_images'] ) );
 				} else {
 					$post_settings['additional_images'] = array();
 				}
