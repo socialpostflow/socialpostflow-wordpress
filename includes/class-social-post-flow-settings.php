@@ -350,7 +350,7 @@ class Social_Post_Flow_Settings {
 
 		// Define row.
 		$row = array(
-			'text'      => ( ( strlen( $status['text'] ) > 100 ) ? substr( $status['message'], 0, 100 ) . '...' : $status['text'] ),
+			'text'      => ( ( strlen( $status['text'] ) > 100 ) ? substr( $status['text'], 0, 100 ) . '...' : $status['text'] ),
 			'post_type' => $status['post_type'],
 			'schedule'  => '',
 		);
