@@ -3,9 +3,9 @@ Contributors: socialpostflow
 Donate link: https://www.socialpostflow.com/integrations/wordpress
 Tags: social media auto post, social media posting, social media scheduling, social media scheduler, social media automation
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.8
+Stable tag: 1.4.9
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -577,6 +577,10 @@ Social Post Flow offers a 7-day free trial so you can test all features before p
 4. Post-level Logging.
 
 == Changelog ==
+
+= 1.4.9 (2026-12-08) =
+* Fix: Settings: Status text longer than 100 characters wasn't shown in the statuses table, and caused a PHP warning
+* Fix: Instagram: Keep URLs in the status text and first comment, instead of removing them. Instagram shows them as plain text, not links
 
 = 1.4.8 (2026-12-01) =
 * Fix: Settings: Fatal error when saving General settings with no Custom Tags defined

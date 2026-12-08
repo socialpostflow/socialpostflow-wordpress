@@ -1648,7 +1648,7 @@ class Social_Post_Flow_Publish {
 		$args = array(
 			'post_type'   => $status['post_type'],
 			'profile_ids' => array( $profile_id ),
-			'text'        => $this->parse_text( $post, $status['text'], ( $service === 'instagram' ? true : false ) ),
+			'text'        => $this->parse_text( $post, $status['text'] ),
 		);
 
 		// First Comment.
@@ -1663,7 +1663,7 @@ class Social_Post_Flow_Publish {
 			default:
 				// First comment is supported for these services.
 				// Pinterest: uses this for the description field on the Pin.
-				$args['first_comment'] = $this->parse_text( $post, $status['first_comment'], ( $service === 'instagram' ? true : false ) );
+				$args['first_comment'] = $this->parse_text( $post, $status['first_comment'] );
 				break;
 		}
 
