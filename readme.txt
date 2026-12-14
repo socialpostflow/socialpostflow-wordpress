@@ -5,7 +5,7 @@ Tags: social media auto post, social media posting, social media scheduling, soc
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.9
+Stable tag: 1.5.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -577,6 +577,11 @@ Social Post Flow offers a 7-day free trial so you can test all features before p
 4. Post-level Logging.
 
 == Changelog ==
+
+= 1.5.0 (2026-12-14) =
+* Fix: Conditions: Taxonomy term search only returns terms from non-public taxonomies if the logged in user can manage them
+* Fix: Bulk Actions: Fatal error on the Posts screen when another Plugin returns invalid bulk actions
+* Fix: Status: Character count: Only parse author Tags for the logged in user's own Posts, or Posts by users they can edit
 
 = 1.4.9 (2026-12-08) =
 * Fix: Settings: Status text longer than 100 characters wasn't shown in the statuses table, and caused a PHP warning

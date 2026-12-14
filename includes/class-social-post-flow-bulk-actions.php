@@ -82,8 +82,8 @@ class Social_Post_Flow_Bulk_Actions {
 		 */
 		$bulk_actions = apply_filters( 'social_post_flow_bulk_actions_register_bulk_actions', $bulk_actions, $actions );
 
-		// Merge with default Bulk Actions.
-		$actions = array_merge( $bulk_actions, $actions );
+		// Merge with default Bulk Actions; another Plugin's filter may have returned a non-array.
+		$actions = array_merge( (array) $bulk_actions, (array) $actions );
 
 		// Return.
 		return $actions;

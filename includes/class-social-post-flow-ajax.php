@@ -250,6 +250,11 @@ class Social_Post_Flow_Ajax {
 		$post   = get_post( absint( $_REQUEST['post_id'] ) );
 		$status = sanitize_text_field( wp_unslash( $_REQUEST['status'] ) );
 
+		// Bail if the Post's author is another user the current user cannot edit.
+		if ( (int) $post->post_author !== get_current_user_id() && ! current_user_can( 'edit_user', (int) $post->post_author ) ) {
+			wp_send_json_error( __( 'You do not have permission to perform this action.', 'social-post-flow' ) );
+		}
+
 		// Parse status.
 		$parsed_status = social_post_flow()->get_class( 'publish' )->parse_text( $post, $status );
 
@@ -357,6 +362,12 @@ class Social_Post_Flow_Ajax {
 		// Get vars.
 		$taxonomy = sanitize_text_field( wp_unslash( $_REQUEST['taxonomy'] ) );
 		$search   = sanitize_text_field( wp_unslash( $_REQUEST['q'] ) );
+
+		// Bail if the taxonomy isn't public and the user cannot manage its terms.
+		$taxonomy_object = get_taxonomy( $taxonomy );
+		if ( ! $taxonomy_object || ( ! $taxonomy_object->public && ! current_user_can( $taxonomy_object->cap->manage_terms ) ) ) {
+			wp_send_json_error( __( 'You do not have permission to perform this action.', 'social-post-flow' ) );
+		}
 
 		// Get results.
 		$terms = get_terms(
